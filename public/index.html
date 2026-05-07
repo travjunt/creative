@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creative Proposal Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Header — full-width sticky nav -->
+<header>
+  <div class="logo-mark" id="logo-home" style="cursor:pointer" title="Back to start">
+    <img src="agility-logo.svg" alt="Agility">
+  </div>
+  <div class="header-title">
+    <h1>Creative Proposal Builder</h1>
+    <p>Precision Brand Advertising</p>
+  </div>
+  <nav class="step-nav" id="step-nav">
+    <div class="step-pill active" data-step="0">0 Brief</div>
+    <div class="step-divider"></div>
+    <div class="step-pill" data-step="1">1 Brand</div>
+    <div class="step-divider"></div>
+    <div class="step-pill" data-step="2">2 Personas</div>
+    <div class="step-divider"></div>
+    <div class="step-pill" data-step="3">3 Strategy</div>
+    <div class="step-divider"></div>
+    <div class="step-pill" data-step="4">4 Assets</div>
+  </nav>
+</header>
+
+<div class="app">
+
+  <!-- ── STEP 0: Brief Upload ────────────────────────────────── -->
+  <div id="step-0" class="step active">
+    <div class="step-header">
+      <h2>Got existing materials?</h2>
+      <p>Upload a brief, deck, or strategy doc and we'll pre-fill everything for you. Or start from scratch.</p>
+    </div>
+
+    <div class="brief-paths">
+      <div class="brief-path-card" id="brief-upload-path">
+        <div class="brief-path-icon">📄</div>
+        <h3>Upload a Brief</h3>
+        <p>PDF, Word doc, or paste raw text — we'll extract brand and persona details automatically.</p>
+
+        <div class="brief-input-area">
+          <label class="upload-zone upload-zone-sm" id="brief-upload-zone">
+            <input type="file" id="brief-file" accept=".pdf,.txt">
+            <div class="upload-icon">↑</div>
+            <p><strong>Drop a PDF or text file</strong><br>or click to browse</p>
+          </label>
+          <div class="brief-divider"><span>or</span></div>
+          <textarea id="brief-text" placeholder="Paste any relevant text here — brand docs, persona descriptions, strategy notes, whatever you have…" rows="6"></textarea>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="parse-brief-btn" disabled>✦ Parse & Pre-fill</button>
+      </div>
+
+      <div class="brief-path-divider">or</div>
+
+      <div class="brief-path-card brief-path-scratch" id="brief-scratch-path">
+        <div class="brief-path-icon">✏️</div>
+        <h3>Start from Scratch</h3>
+        <p>Enter brand details manually and we'll use AI to fill in the gaps as you go.</p>
+        <button class="btn btn-outline btn-lg" id="skip-brief-btn">Start from Scratch →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BRIEF REVIEW ──────────────────────────────────────── -->
+  <div id="step-brief-review" class="step hidden">
+    <div class="step-header">
+      <h2>Review Extracted Info</h2>
+      <p>Here's what we found. Edit anything before continuing — then we'll pre-fill the builder.</p>
+    </div>
+
+    <div class="review-legend">
+      <span class="source-badge source-extracted">Found in doc</span>
+      <span class="source-badge source-inferred">AI inferred</span>
+      <span class="source-badge source-generated">AI generated</span>
+    </div>
+
+    <div class="section-label">Brand</div>
+    <div class="card">
+      <div class="field-grid" id="review-brand-fields"></div>
+    </div>
+
+    <div class="section-label" style="margin-top:24px">Persona</div>
+    <div class="card">
+      <div class="field-grid" id="review-persona-fields"></div>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn btn-outline" id="back-to-brief">← Back</button>
+      <button class="btn btn-primary btn-lg" id="confirm-review-btn">Looks good — continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 1: Brand Intelligence ──────────────────────────── -->
+  <div id="step-1" class="step hidden">
+    <div class="step-header">
+      <h2>Brand Intelligence</h2>
+      <p>Enter the brand's name and website. We'll research the rest automatically.</p>
+    </div>
+
+    <!-- Saved brand profiles dropdown (shown when profiles exist) -->
+    <div id="saved-profiles-section" class="hidden">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">Saved Brand Profiles</div>
+        <p class="hint" style="margin-bottom:12px">Load a previously saved brand to pre-fill all fields instantly.</p>
+        <div style="display:flex;gap:12px;align-items:center">
+          <select id="brand-profile-select" style="flex:1">
+            <option value="">— Select a saved brand —</option>
+          </select>
+          <button class="btn btn-outline btn-sm" id="load-profile-btn">Load →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-row">
+        <div class="field">
+          <label>Brand Name</label>
+          <input type="text" id="brand-name" placeholder="e.g. Ride RFN" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Website</label>
+          <input type="url" id="brand-website" placeholder="https://rfnbike.com" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" id="research-btn" style="align-self:flex-end">
+          ✦ Research Brand
+        </button>
+      </div>
+    </div>
+
+    <!-- Research results (hidden until generated) -->
+    <div id="brand-results" class="hidden">
+      <div class="section-label">Brand Profile <span class="badge">AI Generated — edit as needed</span></div>
+
+      <div class="card">
+        <div class="field-grid">
+          <div class="field span-2">
+            <label>Positioning</label>
+            <textarea id="b-positioning" rows="2"></textarea>
+          </div>
+          <div class="field span-2">
+            <label>Value Proposition</label>
+            <textarea id="b-value-prop" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label>Product Offering</label>
+            <textarea id="b-product" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label>Target Audience</label>
+            <textarea id="b-audience" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label>Brand Voice</label>
+            <input type="text" id="b-voice">
+          </div>
+          <div class="field">
+            <label>Tagline</label>
+            <input type="text" id="b-tagline">
+          </div>
+          <div class="field span-2">
+            <label>Competitive Set</label>
+            <input type="text" id="b-competitive" placeholder="Comma-separated brands">
+          </div>
+          <div class="field span-2">
+            <label>Creative Themes</label>
+            <input type="text" id="b-themes" placeholder="Comma-separated themes">
+          </div>
+          <div class="field span-2">
+            <label>Brand Colors</label>
+            <div class="colors-grid" id="brand-colors-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="logo-retriever-card">
+        <div class="card-label">Brand Logo <span class="badge" id="logo-status-badge">Not fetched</span></div>
+        <p class="hint" style="margin-bottom:16px">We'll use this in the mood board center tile. Auto-fetch or upload your own.</p>
+        <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" id="fetch-logo-btn">↓ Auto-fetch Logo</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+            ↑ Upload Logo
+            <input type="file" id="logo-upload-input" accept="image/*" style="display:none">
+          </label>
+        </div>
+        <div id="logo-preview-area" class="hidden" style="margin-top:16px;display:flex;gap:16px;align-items:center">
+          <div id="logo-preview-bg" style="width:120px;height:80px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border)">
+            <img id="logo-preview-img" src="" alt="Logo preview" style="max-width:100px;max-height:68px;object-fit:contain">
+          </div>
+          <div>
+            <div id="logo-preview-label" style="font-size:13px;color:var(--text-muted);margin-bottom:8px"></div>
+            <button class="btn btn-ghost btn-sm" id="logo-clear-btn">✕ Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn btn-primary" id="to-step-2">Next: Build Personas →</button>
+        <button class="btn btn-outline hidden view-assets-btn">→ View Assets</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Personas ─────────────────────────────────────── -->
+  <div id="step-2" class="step hidden">
+    <div class="step-header">
+      <h2>Audience Personas</h2>
+      <p>Generate distinct personas for this brand. Select the ones to include in the proposal.</p>
+    </div>
+
+    <div class="card center-content" id="persona-gen-card">
+      <button class="btn btn-primary btn-lg" id="generate-personas-btn">✦ Generate Personas</button>
+      <p class="hint">Generates 3 distinct personas based on your brand intelligence</p>
+      <button class="btn btn-ghost" id="add-persona-manually-btn" style="margin-top:14px">+ Add Persona Manually</button>
+    </div>
+
+    <div id="personas-list" class="hidden">
+      <div class="persona-cards" id="persona-cards"></div>
+      <div style="text-align:center; margin-bottom:8px">
+        <button class="btn btn-ghost btn-sm" id="add-another-btn">+ Add Another Persona</button>
+      </div>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn btn-outline" id="back-to-1">← Back</button>
+      <button class="btn btn-primary hidden" id="to-step-3">Next: Build Strategy →</button>
+      <button class="btn btn-outline hidden view-assets-btn">→ View Assets</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Strategy ─────────────────────────────────────── -->
+  <div id="step-3" class="step hidden">
+    <div class="step-header">
+      <h2>Brand Strategy</h2>
+      <p>Enter value props and buying triggers per persona — or let AI generate them.</p>
+    </div>
+
+    <!-- Per-persona editable cards, rendered by JS -->
+    <div id="strategy-columns" class="strategy-columns"></div>
+
+    <!-- AI generate option -->
+    <div class="card center-content" id="strategy-gen-card">
+      <button class="btn btn-primary" id="generate-strategy-btn">✦ AI Generate Strategy</button>
+      <p class="hint">Auto-fills the fields above using brand intelligence and persona data</p>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn btn-outline" id="back-to-2">← Back</button>
+      <button class="btn btn-primary" id="to-step-4">Next: Generate Assets →</button>
+      <button class="btn btn-outline hidden view-assets-btn">→ View Assets</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 4: Assets ───────────────────────────────────────── -->
+  <div id="step-4" class="step hidden">
+    <div class="step-header">
+      <h2>Generate Creative Assets</h2>
+      <p>Upload a product image and generate the full asset set for each persona.</p>
+    </div>
+
+    <div class="card">
+      <div class="persona-queue-preview" id="persona-queue-preview"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Product Image <span class="badge">Optional</span></div>
+      <p class="hint" style="margin-bottom:16px">Upload a raw product photo and we'll relight it for each persona's assets. No photo? We'll generate an aspirational lifestyle scene for tile 3 instead.</p>
+      <label class="upload-zone" id="upload-zone">
+        <input type="file" id="product-file" accept="image/*">
+        <div class="upload-icon">📸</div>
+        <p><strong>Drop a product photo here</strong><br>or click to browse</p>
+      </label>
+      <div class="upload-preview hidden" id="upload-preview">
+        <img id="preview-img" src="" alt="">
+        <div class="file-info">
+          <div class="file-name" id="preview-name"></div>
+          <div class="file-size" id="preview-size"></div>
+          <button class="btn btn-ghost btn-sm" id="remove-product-btn" style="margin-top:6px">✕ Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn btn-outline" id="back-to-3">← Back</button>
+      <button class="btn btn-primary btn-lg" id="generate-assets-btn" disabled>
+        ✦ Generate Assets
+      </button>
+      <button class="btn btn-outline hidden view-assets-btn">→ View Assets</button>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS ─────────────────────────────────────────────── -->
+  <div id="step-progress" class="step hidden">
+    <div class="step-header">
+      <h2 id="progress-title">Generating Assets</h2>
+      <p id="progress-subtitle">This takes 3–5 minutes per persona. Hang tight.</p>
+    </div>
+
+    <div class="persona-progress-list" id="persona-progress-list"></div>
+
+    <div class="step-actions" style="margin-top:24px">
+      <button class="btn btn-ghost btn-sm" id="back-to-review">← Review Inputs</button>
+    </div>
+  </div>
+
+  <!-- ── OUTPUT ───────────────────────────────────────────────── -->
+  <div id="step-output" class="step hidden">
+    <div class="output-header">
+      <h2>Proposal Assets Ready</h2>
+      <div class="output-actions">
+        <button class="btn btn-ghost btn-sm" id="review-inputs-btn">← Review Inputs</button>
+        <button class="btn btn-outline" id="export-profile-btn">↓ Client Profile</button>
+        <button class="btn btn-outline" id="new-proposal-btn">+ New Proposal</button>
+        <button class="btn btn-success" id="approve-btn">↑ Approve &amp; Send to Drive</button>
+      </div>
+    </div>
+
+    <div class="drive-banner hidden" id="drive-banner">
+      ✓ Saved to Google Drive: <a id="drive-link" href="#" target="_blank">Open folder →</a>
+    </div>
+
+    <!-- Tabs per persona -->
+    <div class="persona-tabs" id="persona-tabs"></div>
+    <div class="asset-grid" id="asset-grid"></div>
+  </div>
+
+</div>
+
+<!-- Drive Folder Picker Modal -->
+<div class="modal-overlay hidden" id="folder-picker-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Choose a Drive Destination</h3>
+      <button class="modal-close" id="folder-picker-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="folder-picker-content">
+        <div class="field" style="margin-bottom:20px">
+          <label>Paste a Drive folder URL or ID</label>
+          <input type="text" id="folder-url-input" placeholder="e.g. https://drive.google.com/drive/folders/…">
+          <p class="hint" style="margin-top:8px">Open the folder in Google Drive, copy the URL from your browser, and paste it here.</p>
+        </div>
+        <div style="text-align:center;color:var(--text-muted);font-size:12px;margin-bottom:20px">— or create a new subfolder —</div>
+        <div class="field">
+          <label>New folder name</label>
+          <input type="text" id="new-folder-name" placeholder="e.g. Nike Campaigns">
+          <p class="hint" style="margin-top:8px">Type a name and a new folder will be created inside your default Drive destination.</p>
+        </div>
+      </div>
+      <div id="folder-picker-error" class="hidden" style="color:var(--error,#e55);font-size:13px;padding:8px 0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="folder-picker-cancel">Cancel</button>
+      <button class="btn btn-success" id="folder-picker-confirm" disabled>↑ Send to Drive</button>
+    </div>
+  </div>
+</div>
+
+<!-- Persona Edit Modal -->
+<div class="modal-overlay hidden" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Persona</h3>
+      <button class="modal-close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-save">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox hidden" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <a class="lightbox-download" id="lightbox-download" href="#" download onclick="event.stopPropagation()">↓ Download</a>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script type="module">
+  import { animate, scroll, inView, stagger } from "https://cdn.jsdelivr.net/npm/motion@12/+esm";
+  window.Motion = { animate, scroll, inView, stagger };
+</script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "proposal-tool",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "GEMINI_API_KEY=$GEMINI_API_KEY node src/server.mjs",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^1.46.0",
+    "@imgly/background-removal-node": "^1.4.5",
+    "archiver": "^7.0.1",
+    "express": "^5.2.1",
+    "googleapis": "^171.4.0",
+    "multer": "^2.1.1",
+    "sharp": "^0.34.5"
+  }
+}
